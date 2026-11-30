@@ -1,5 +1,7 @@
 # p2p-self-probe
 
+![The probe app's own log on the phone: removeGroup success, sta after ssid= client=true, then RESULT self in peer list false (0 peers), RESULT connect to self failed ERROR, RESULT createGroup success, RESULT connect to own group failed ERROR, RESULT sta client link kept through the group true (client true/true/true; ssid //), and VERDICT self P2P is not possible: the phone cannot discover or connect to itself](docs/images/verdict.png)
+
 A throwaway Android app that answers, with evidence, whether a phone can use
 Wi-Fi Direct (P2P) to give itself a link:
 
@@ -14,6 +16,8 @@ The app is small on purpose; the evidence lives in `docs/` and
 `tests/fixtures/`.
 
 ## Findings
+
+![Three topologies and what the probe measured on each: self-P2P lists 0 peers and cannot connect; a group owner coexists with a client STA link kept true/true/true; a group owner and the hotspot are mutually exclusive, createGroup failing BUSY](docs/images/topologies.png)
 
 - The framework masks the local P2P address as `02:00:00:00:00:00`; the host
   must pass the real `p2p0` MAC (readable from `ip -o link`, not from sysfs on
@@ -179,6 +183,7 @@ out-of-band access.
   testable without Android.
 - `tests/` — `ProbeLogic` tests and the run-3 fixture.
 - `docs/` — findings, hotspot, direct links, Keeper, Termux, USB.
+- `docs/images/` — the README pictures, their provenance and the diagram source.
 - `ROADMAP.md` — tracks, decisions and open issues.
 - `build.sh` — aapt2 + javac + d8 + zipalign + apksigner, no Gradle.
 - `default.nix`, `flake.nix` — the SDK shell, APK build and test checks.
