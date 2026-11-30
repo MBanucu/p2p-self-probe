@@ -8,6 +8,13 @@ here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 build="$here/build"
 keystore="$build/dev.keystore"
 
+# The one dependency: AAT's published AAR, linked as its classes.jar because
+# this build has no Gradle. The AAR is checked in; both hashes are pinned.
+aat_version=0.3.0
+aat_aar="$here/libs/android-accessible-terminal-$aat_version.aar"
+aat_aar_sha=8ae54590a8b2ad6b45ec1fcfd124d6915e72215762380a745c6627806455621a
+aat_jar_sha=1d02372396f15cb0b2d28b38710436a4968620aee0d71d7d572b4feb66878011
+
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
 if [ -z "$sdk" ]; then
     echo "build.sh: ANDROID_SDK_ROOT is not set; run inside 'nix develop'" >&2
@@ -34,6 +41,16 @@ if [ ! -f "$android_jar" ]; then
     exit 2
 fi
 
+if [ ! -f "$aat_aar" ]; then
+    echo "build.sh: missing $aat_aar" >&2
+    exit 2
+fi
+actual=$(sha256sum "$aat_aar" | cut -d' ' -f1)
+if [ "$actual" != "$aat_aar_sha" ]; then
+    echo "build.sh: $aat_aar has SHA-256 $actual, expected $aat_aar_sha" >&2
+    exit 1
+fi
+
 mkdir -p "$build"
 if [ ! -f "$keystore" ]; then
     echo "generating a dev key at $keystore (password: android)"
@@ -46,7 +63,16 @@ fi
 
 work="$build/app"
 rm -rf "$work"
-mkdir -p "$work/res" "$work/gen" "$work/classes" "$work/dex"
+mkdir -p "$work/res" "$work/gen" "$work/classes" "$work/dex" "$work/aat"
+
+# `jar` is part of the JDK the build already requires; unzip is not.
+(cd "$work/aat" && jar xf "$aat_aar" classes.jar)
+aat_jar="$work/aat/classes.jar"
+actual=$(sha256sum "$aat_jar" | cut -d' ' -f1)
+if [ "$actual" != "$aat_jar_sha" ]; then
+    echo "build.sh: $aat_jar has SHA-256 $actual, expected $aat_jar_sha" >&2
+    exit 1
+fi
 
 "$build_tools/aapt2" compile --dir "$here/res" -o "$work/res/resources.zip"
 "$build_tools/aapt2" link \
@@ -57,12 +83,12 @@ mkdir -p "$work/res" "$work/gen" "$work/classes" "$work/dex"
     "$work/res/resources.zip"
 
 find "$here/src" "$work/gen" -name '*.java' -print | sort >"$work/sources.txt"
-javac --release 11 -encoding UTF-8 -classpath "$android_jar" \
+javac --release 11 -encoding UTF-8 -classpath "$android_jar:$aat_jar" \
     -d "$work/classes" @"$work/sources.txt"
 
 # shellcheck disable=SC2046 # the build directory is ours and holds no spaces
 "$build_tools/d8" --lib "$android_jar" --min-api 33 --output "$work/dex" \
-    $(find "$work/classes" -name '*.class' -print)
+    $(find "$work/classes" -name '*.class' -print) "$aat_jar"
 
 cp "$work/unaligned.apk" "$work/base.apk"
 (cd "$work/dex" && zip -q -0 "$work/base.apk" classes.dex)
