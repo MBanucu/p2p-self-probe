@@ -190,4 +190,10 @@ out-of-band access.
 
 ## License
 
-MIT. See `LICENSE`.
+GNU General Public License, version 3 or later. SPDX: `GPL-3.0-or-later`. The
+full text is in [`LICENSE`](LICENSE).
+
+Copyright (C) 2026 Michael Banucu.
+
+This is a copyleft license: redistributed versions, including modified ones,
+must remain under GPL-3.0-or-later (or a compatible license).
