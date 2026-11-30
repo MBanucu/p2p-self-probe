@@ -56,6 +56,9 @@ in
           androidPkgs.zip
         ];
         ANDROID_SDK_ROOT = sdkRoot;
+        meta = {
+          license = pkgs.lib.licenses.gpl3Plus;
+        };
       }
       ''
         export HOME=$TMPDIR
