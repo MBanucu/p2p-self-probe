@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" font-family="DejaVu Sans">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+      <path d="M0,0 L7,3.2 L0,6.4 z" fill="#5a6b8c"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+      <path d="M0,0 L7,3.2 L0,6.4 z" fill="#b3261e"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="560" fill="#ffffff"/>
+  <text x="24" y="30" font-size="19" font-weight="bold" fill="#1b1f24">Three topologies, as observed</text>
+  <text x="24" y="49" font-size="12" fill="#5b6572">Blackview XPLORE 2 &#183; Android 15 &#183; one radio (MT6637), unrooted &#183; 2026-11-27</text>
+
+  <!-- card 1 -->
+  <rect x="24" y="64" width="672" height="150" rx="6" fill="#f4f6fa" stroke="#dfe4ec"/>
+  <text x="40" y="88" font-size="14" font-weight="bold" fill="#1b1f24">1 &#183; Self-P2P</text>
+  <rect x="44" y="102" width="64" height="96" rx="8" fill="#e3e9f4" stroke="#5a6b8c" stroke-width="1.5"/>
+  <text x="76" y="192" font-size="10" fill="#5b6572" text-anchor="middle">phone</text>
+  <path d="M112 122 C158 122, 158 168, 112 168" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-red)"/>
+  <text x="122" y="114" font-size="11" fill="#b3261e">self</text>
+  <g font-size="12.5" fill="#1b1f24">
+    <text x="248" y="112">discoverPeers: 0 peers, self not listed</text>
+    <text x="248" y="134">connect(self): failed ERROR</text>
+    <text x="248" y="156">createGroup(): success, 0 clients</text>
+    <text x="248" y="178">connect(own group): failed ERROR</text>
+    <text x="248" y="202" fill="#b3261e" font-weight="bold">verdict: not possible &#8212; no self discovery or association</text>
+  </g>
+
+  <!-- card 2 -->
+  <rect x="24" y="224" width="672" height="150" rx="6" fill="#f4f6fa" stroke="#dfe4ec"/>
+  <text x="40" y="248" font-size="14" font-weight="bold" fill="#1b1f24">2 &#183; GO + client STA</text>
+  <rect x="44" y="260" width="64" height="96" rx="8" fill="#e3e9f4" stroke="#5a6b8c" stroke-width="1.5"/>
+  <rect x="52" y="272" width="48" height="18" rx="9" fill="#d7e6d9" stroke="#16794a"/>
+  <text x="76" y="285" font-size="10" fill="#16794a" text-anchor="middle">GO</text>
+  <rect x="52" y="296" width="48" height="18" rx="9" fill="#dbe4f2" stroke="#3d5a80"/>
+  <text x="76" y="309" font-size="10" fill="#3d5a80" text-anchor="middle">STA</text>
+  <rect x="140" y="282" width="52" height="30" rx="4" fill="#ffffff" stroke="#5a6b8c" stroke-width="1.5"/>
+  <text x="166" y="301" font-size="10" fill="#5b6572" text-anchor="middle">AP</text>
+  <path d="M110 302 L138 302" fill="none" stroke="#5a6b8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="124" y="326" font-size="9" fill="#5b6572" text-anchor="middle">5745 MHz</text>
+  <g font-size="12.5" fill="#1b1f24">
+    <text x="248" y="270">group owner: true, 0 clients (DIRECT-&#8230;)</text>
+    <text x="248" y="292">STA before / during / after: true / true / true</text>
+    <text x="248" y="314">laptop: associated 1961 s &#8594; 1990 s, no reassociation</text>
+    <text x="248" y="340" fill="#16794a" font-weight="bold">verdict: the client link stays up</text>
+  </g>
+
+  <!-- card 3 -->
+  <rect x="24" y="384" width="672" height="150" rx="6" fill="#f4f6fa" stroke="#dfe4ec"/>
+  <text x="40" y="408" font-size="14" font-weight="bold" fill="#1b1f24">3 &#183; GO + hotspot</text>
+  <rect x="44" y="420" width="64" height="96" rx="8" fill="#e3e9f4" stroke="#5a6b8c" stroke-width="1.5"/>
+  <rect x="52" y="432" width="48" height="18" rx="9" fill="#d7e6d9" stroke="#16794a"/>
+  <text x="76" y="445" font-size="10" fill="#16794a" text-anchor="middle">GO</text>
+  <rect x="52" y="462" width="48" height="18" rx="9" fill="#f7ddda" stroke="#b3261e"/>
+  <text x="76" y="475" font-size="10" fill="#b3261e" text-anchor="middle">AP</text>
+  <text x="128" y="440" font-size="11" fill="#b3261e">one AP interface</text>
+  <text x="128" y="455" font-size="11" fill="#b3261e">(ap0)</text>
+  <g font-size="12.5" fill="#1b1f24">
+    <text x="248" y="430">createGroup(): failed BUSY</text>
+    <text x="248" y="452">WifiP2pService: Failed to setup interface for P2P</text>
+    <text x="248" y="474">&#8220;Interface resource is not available&#8221;</text>
+    <text x="248" y="500" fill="#b3261e" font-weight="bold">verdict: mutually exclusive &#8212; the hotspot must be off</text>
+  </g>
+
+  <text x="24" y="550" font-size="10.5" fill="#5b6572">Source: docs/findings.md, runs 3&#8211;5. Arrows show what was measured; the hero is the app's own log.</text>
+</svg>
