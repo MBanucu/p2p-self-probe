@@ -25,9 +25,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.Gravity;
-import android.widget.ScrollView;
-import android.widget.TextView;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import io.github.mbanucu.terminal.TerminalView;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -54,6 +58,9 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private static final String TAG = "P2PSelfTest";
     private static final int REQ_NEARBY = 7;
+    private static final int MENU_COPY_ALL = 1;
+    private static final int MENU_COPY_SELECTION = 2;
+    private static final int HISTORY_LIMIT = 5000;
     private static final long DISCOVERY_MS = 8000;
     private static final long SETTLE_MS = 2500;
     private static final long CONNECT_WAIT_MS = 6000;
@@ -63,7 +70,8 @@ public final class MainActivity extends Activity {
 
     private WifiP2pManager manager;
     private WifiP2pManager.Channel channel;
-    private TextView output;
+    private TerminalView output;
+    private boolean checkAfterProbe;
 
     private String ownAddress = "";
     private String overrideAddress = "";
@@ -117,14 +125,20 @@ public final class MainActivity extends Activity {
         groupFreq = Math.max(0, getIntent().getIntExtra("freq", 0));
         groupSsid = value(getIntent().getStringExtra("ssid"));
         groupPsk = value(getIntent().getStringExtra("psk"));
+        checkAfterProbe = getIntent().getBooleanExtra("check", false);
 
-        output = new TextView(this);
-        output.setGravity(Gravity.START);
-        output.setTextIsSelectable(true);
-        output.setPadding(24, 24, 24, 24);
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(output);
-        setContentView(scroll);
+        // The pane owns its scrollback (there is no ScrollView). AAT draws its
+        // grid from the view's edge and ignores View padding, so the old 24 px
+        // inset lives on this frame instead.
+        output = new TerminalView(this);
+        output.setReadOnly(true);
+        output.setHistoryLimit(HISTORY_LIMIT);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setPadding(24, 24, 24, 24);
+        frame.addView(output, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(frame);
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION);
@@ -419,6 +433,69 @@ public final class MainActivity extends Activity {
         String verdict = ProbeLogic.verdict(selfInPeers, selfConnect, groupConnect);
         log("VERDICT " + verdict);
         writeTranscript();
+        if (checkAfterProbe) {
+            TranscriptChecks.run(this, output, transcript, getExternalFilesDir(null));
+        }
+    }
+
+    // -- copy ----------------------------------------------------------
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuItem all = menu.add(Menu.NONE, MENU_COPY_ALL, Menu.NONE, "Copy all");
+        all.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS
+                | MenuItem.SHOW_AS_ACTION_WITH_TEXT);
+        menu.add(Menu.NONE, MENU_COPY_SELECTION, Menu.NONE, "Copy selection");
+        return true;
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        MenuItem all = menu.findItem(MENU_COPY_ALL);
+        if (all != null) {
+            all.setEnabled(transcript.length() > 0);
+        }
+        MenuItem selection = menu.findItem(MENU_COPY_SELECTION);
+        if (selection != null) {
+            boolean has = output != null && output.hasSelection();
+            selection.setVisible(has);
+            selection.setEnabled(has);
+        }
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == MENU_COPY_ALL) {
+            copyAll();
+            return true;
+        }
+        if (item.getItemId() == MENU_COPY_SELECTION) {
+            copySelection();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void copyAll() {
+        String text = transcript.toString();
+        if (!TranscriptChecks.copyToClipboard(this, text)) {
+            Toast.makeText(this, "Clipboard unavailable", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Log.i(TAG, "copy all: " + text.length() + " characters");
+        output.announceForAccessibility(
+                "Copied the probe transcript, " + text.length() + " characters");
+        Toast.makeText(this, "Copied " + text.length() + " characters", Toast.LENGTH_SHORT).show();
+    }
+
+    private void copySelection() {
+        if (output == null || !output.copySelection()) {
+            Toast.makeText(this, "No selection to copy", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Log.i(TAG, "copy selection: " + output.selectedText().length() + " characters");
+        Toast.makeText(this, "Copied the selection", Toast.LENGTH_SHORT).show();
     }
 
     // -- helpers -------------------------------------------------------
@@ -555,7 +632,7 @@ public final class MainActivity extends Activity {
         Log.i(TAG, line);
         transcript.append(stamped).append('\n');
         if (output != null) {
-            output.append(stamped + "\n");
+            output.appendLine(stamped);
         }
     }
 

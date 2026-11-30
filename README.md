@@ -129,7 +129,11 @@ disconnects Wi-Fi and removes the group it creates.
 
 ## Build
 
-No Gradle, no AndroidX; the flake supplies the SDK and JDK:
+No Gradle, no AndroidX; the flake supplies the SDK and JDK. The transcript pane
+links `io.github.mbanucu:android-accessible-terminal:0.3.0` (GPL-3.0-or-later)
+as the AAR's `classes.jar`: the published AAR is checked in with its SHA-256
+under `libs/`, and `build.sh` verifies the AAR and the extracted jar before
+`javac`/`d8`.
 
 ```sh
 nix develop --command ./build.sh
@@ -164,6 +168,17 @@ adb shell am start -n org.phonelink.p2pprobe/.MainActivity --es address "$mac" -
 adb logcat -d -s P2PSelfTest
 ```
 
+Run the transcript pane's own checks with the probe by adding `--ez check true`.
+After `result.txt` is written they exercise the read-only/no-IME state, the
+accessibility rows, a long-run scroll and hold, selection copy, and copy-all
+against the transcript and the file's tail:
+
+```sh
+adb shell am start -n org.phonelink.p2pprobe/.MainActivity --es address "$mac" --ez check true
+adb logcat -d -s P2PSelfTest | grep 'CHECK '
+# or: tests/device-check.sh [serial] [extra am start arguments...]
+```
+
 The phone must be connected to a Wi-Fi network before step 5 if you want the
 coexistence answer. `WifiInfo` SSID is redacted without a location permission;
 the probe uses `ConnectivityManager` + `TRANSPORT_WIFI` for the STA signal.
@@ -178,10 +193,14 @@ out-of-band access.
 
 ## Layout
 
-- `src/org/phonelink/p2pprobe/MainActivity.java` — the probe.
+- `src/org/phonelink/p2pprobe/MainActivity.java` — the probe and the transcript
+  pane's copy actions.
+- `src/org/phonelink/p2pprobe/TranscriptChecks.java` — the pane's on-device
+  checks.
 - `src/org/phonelink/p2pprobe/ProbeLogic.java` — mask/self-match/STA/verdict,
   testable without Android.
-- `tests/` — `ProbeLogic` tests and the run-3 fixture.
+- `libs/` — the pinned AAT AAR and its checksums.
+- `tests/` — `ProbeLogic` tests, the run-3 fixture, and the device check runner.
 - `docs/` — findings, hotspot, direct links, Keeper, Termux, USB.
 - `docs/images/` — the README pictures, their provenance and the diagram source.
 - `ROADMAP.md` — tracks, decisions and open issues.
