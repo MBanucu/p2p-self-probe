@@ -130,7 +130,7 @@ disconnects Wi-Fi and removes the group it creates.
 ## Build
 
 No Gradle, no AndroidX; the flake supplies the SDK and JDK. The transcript pane
-links `io.github.mbanucu:android-accessible-terminal:0.3.0` (GPL-3.0-or-later)
+links `io.github.mbanucu:android-accessible-terminal:0.3.2` (GPL-3.0-or-later)
 as the AAR's `classes.jar`: the published AAR is checked in with its SHA-256
 under `libs/`, and `build.sh` verifies the AAR and the extracted jar before
 `javac`/`d8`.
