@@ -10,10 +10,10 @@ keystore="$build/dev.keystore"
 
 # The one dependency: AAT's published AAR, linked as its classes.jar because
 # this build has no Gradle. The AAR is checked in; both hashes are pinned.
-aat_version=0.3.0
+aat_version=0.3.2
 aat_aar="$here/libs/android-accessible-terminal-$aat_version.aar"
-aat_aar_sha=8ae54590a8b2ad6b45ec1fcfd124d6915e72215762380a745c6627806455621a
-aat_jar_sha=1d02372396f15cb0b2d28b38710436a4968620aee0d71d7d572b4feb66878011
+aat_aar_sha=9d2026ad377d2557c49a255eeb2b5e52c4e252b8de752d04c32d6f5a2b112e68
+aat_jar_sha=80fcdf1affc1338197845b466cd8a8e1b353f7da10fab11173407e169912c5ae
 
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
 if [ -z "$sdk" ]; then
