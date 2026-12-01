@@ -34,7 +34,7 @@ in
 
   shell = pkgs.mkShell {
     packages = [
-      androidPkgs.jdk17
+      androidPkgs.jdk21
       androidPkgs.zip
     ];
     ANDROID_SDK_ROOT = sdkRoot;
@@ -52,7 +52,7 @@ in
     pkgs.runCommand "p2p-self-probe-apk"
       {
         nativeBuildInputs = [
-          androidPkgs.jdk17
+          androidPkgs.jdk21
           androidPkgs.zip
         ];
         ANDROID_SDK_ROOT = sdkRoot;
@@ -73,7 +73,7 @@ in
   tests =
     pkgs.runCommand "p2p-self-probe-tests"
       {
-        nativeBuildInputs = [ androidPkgs.jdk17 ];
+        nativeBuildInputs = [ androidPkgs.jdk21 ];
       }
       ''
         export HOME=$TMPDIR
